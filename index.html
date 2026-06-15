@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>抽選ルーレット</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Event Draw</p>
+          <h1>抽選ルーレット</h1>
+        </div>
+        <div class="header-metrics" aria-label="抽選状況">
+          <div>
+            <span>参加者</span>
+            <strong id="participantCount">0名</strong>
+          </div>
+          <div>
+            <span>当選履歴</span>
+            <strong id="historyCount">0回</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <section class="panel participants-panel" aria-labelledby="participantsTitle">
+          <div class="panel-heading">
+            <h2 id="participantsTitle">参加者</h2>
+            <span id="duplicateBadge" class="badge" hidden>重複名あり</span>
+          </div>
+          <textarea id="namesInput" spellcheck="false" aria-label="参加者名"></textarea>
+          <div class="button-row">
+            <button id="shuffleButton" type="button" class="button secondary">シャッフル</button>
+            <button id="sampleButton" type="button" class="button secondary">サンプル</button>
+            <button id="clearButton" type="button" class="button ghost">クリア</button>
+          </div>
+          <div class="participant-list" id="participantList" aria-label="参加者一覧"></div>
+
+          <div class="field-heading prize-heading">
+            <label for="prizesInput">景品</label>
+            <span id="prizeCount" class="badge">0点</span>
+          </div>
+          <textarea id="prizesInput" class="prizes-input" spellcheck="false" aria-label="景品名"></textarea>
+        </section>
+
+        <section class="stage-panel" aria-labelledby="stageTitle">
+          <div class="mode-tabs" role="group" aria-label="抽選モード">
+            <button type="button" class="mode-tab active" data-mode="probability" aria-pressed="true">
+              確率抽選
+            </button>
+            <button type="button" class="mode-tab" data-mode="single" aria-pressed="false">
+              1名抽選
+            </button>
+          </div>
+
+          <div class="wheel-area">
+            <div class="pointer" aria-hidden="true"></div>
+            <div id="wheel" class="wheel" aria-hidden="true">
+              <div class="wheel-ring"></div>
+              <div class="wheel-center">
+                <span id="wheelLabel">Ready</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="drawButton" type="button" class="draw-button">抽選スタート</button>
+          <p id="stageStatus" class="stage-status" aria-live="polite">参加者を入力してください</p>
+        </section>
+
+        <section class="panel settings-panel" aria-labelledby="settingsTitle">
+          <div class="panel-heading">
+            <h2 id="settingsTitle">抽選設定</h2>
+          </div>
+
+          <div id="probabilitySettings" class="settings-block">
+            <div class="field-heading">
+              <label for="probabilityRange">当選確率</label>
+              <output id="probabilityOutput" for="probabilityRange probabilityNumber">30%</output>
+            </div>
+            <div class="range-row">
+              <input id="probabilityRange" type="range" min="0" max="100" value="30" step="1" />
+              <input id="probabilityNumber" type="number" min="0" max="100" value="30" step="1" aria-label="当選確率" />
+            </div>
+            <div class="metric-list">
+              <div>
+                <span>期待当選人数</span>
+                <strong id="expectedCount">0.0名</strong>
+              </div>
+              <div>
+                <span>今回の当選人数</span>
+                <strong id="actualCount">未抽選</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="singleSettings" class="settings-block" hidden>
+            <div class="fixed-winner">
+              <span>抽選人数</span>
+              <strong>1名</strong>
+            </div>
+            <label class="check-row" for="excludePrevious">
+              <input id="excludePrevious" type="checkbox" />
+              <span>当選済みを除外</span>
+            </label>
+          </div>
+        </section>
+      </section>
+
+      <section class="results-grid">
+        <section class="panel result-panel" aria-labelledby="resultTitle">
+          <div class="panel-heading">
+            <h2 id="resultTitle">結果</h2>
+            <span id="resultMode" class="badge">未抽選</span>
+          </div>
+          <div id="resultEmpty" class="empty-state">まだ結果はありません</div>
+          <div id="resultContent" class="result-content" hidden>
+            <p id="resultSummary" class="result-summary"></p>
+            <div id="winnerList" class="winner-list"></div>
+          </div>
+        </section>
+
+        <section class="panel history-panel" aria-labelledby="historyTitle">
+          <div class="panel-heading">
+            <h2 id="historyTitle">履歴</h2>
+            <button id="clearHistoryButton" type="button" class="button ghost small">履歴クリア</button>
+          </div>
+          <ol id="historyList" class="history-list"></ol>
+          <div id="historyEmpty" class="empty-state">履歴は空です</div>
+        </section>
+      </section>
+    </main>
+
+    <div id="winnerModal" class="winner-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+      <div id="modalBackdrop" class="modal-backdrop"></div>
+      <section class="modal-card" aria-describedby="modalSummary">
+        <div id="crackerLayer" class="cracker-layer" aria-hidden="true"></div>
+        <p class="modal-kicker">抽選結果</p>
+        <h2 id="modalTitle">当選者発表</h2>
+        <p id="modalSummary" class="modal-summary"></p>
+        <div id="modalWinnerList" class="modal-winners"></div>
+        <div class="modal-actions">
+          <button id="modalCloseButton" type="button" class="button secondary">閉じる</button>
+          <button id="modalDrawAgainButton" type="button" class="button primary">もう一度抽選</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
